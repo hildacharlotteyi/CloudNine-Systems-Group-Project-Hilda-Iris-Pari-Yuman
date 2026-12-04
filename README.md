@@ -14,10 +14,14 @@ Infrastructure
 Staff and maintenance
 7. staff
 8. resource_maintenance_log
+
+
 Clients and reservations
 9. client
 10. reservation
 11. reservation_requirement
+
+
 Services
 12. service
 13. requirement_service
@@ -25,6 +29,8 @@ Projects and deployments
 14. project
 15. deployment
 16. resource_assignment
+
+
 Resource usage and billing
 17. usage_record
 18. charge
