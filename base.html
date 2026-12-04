@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CloudNine | Business dashboard{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">☁</span> CloudNine</a>
+        <p class="brand-sub">BUSINESS INTELLIGENCE</p>
+        <nav aria-label="Dashboard navigation">
+            <a class="nav-link {% if report_id is not defined %}active{% endif %}" href="{{ url_for('home') }}">Overview</a>
+            {% for section, ids in sections %}
+                <h2>{{ section }}</h2>
+                {% for id in ids %}
+                    <a class="nav-link {% if report_id == id %}active{% endif %}" href="{{ url_for('report', report_id=id) }}">{{ report_names[id - 1] }}</a>
+                {% endfor %}
+            {% endfor %}
+        </nav>
+        <p class="sidebar-note">CloudNine Systems<br>Internal analytics workspace</p>
+    </aside>
+    <main>
+        <header class="topbar"><span>CloudNine Systems / Analytics</span><span class="scope">Database snapshot</span></header>
+        {% block container %}{% endblock %}
+        <footer>CloudNine Systems · Internal reporting · Read-only dashboard</footer>
+    </main>
+</body>
+</html>

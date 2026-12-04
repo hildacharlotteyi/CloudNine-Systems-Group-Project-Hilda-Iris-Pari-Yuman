@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | CloudNine{% endblock %}
+{% block container %}
+<div class="page-heading">
+    <p class="eyebrow"><a href="{{ url_for('home') }}">Overview</a> / Business analytics</p>
+    <h1>{{ title }}</h1>
+    <p class="subtitle">{{ description }}</p>
+</div>
+<section class="card filters">
+    <h2>Refine results</h2>
+    <div class="filter-row">
+        <form method="get">
+            <div class="field"><label for="column">Filter by</label><select name="column" id="column">
+                {% for name in columns %}<option value="{{ name }}" {% if name == column %}selected{% endif %}>{{ column_labels.get(name, name) }}</option>{% endfor %}
+            </select></div>
+            <button class="secondary" type="submit">Choose field</button>
+        </form>
+        <form method="get">
+            <input type="hidden" name="column" value="{{ column }}">
+            <div class="field"><label for="value">{{ column_labels.get(column, column) }}</label><select name="value" id="value">
+                <option value="">All values</option>
+                {% for option in options %}<option value="{{ option }}" {% if option == selected %}selected{% endif %}>{{ option }}</option>{% endfor %}
+            </select></div>
+            <button type="submit">Apply filter</button>
+            <a class="reset" href="{{ url_for('report', report_id=report_id) }}">Reset</a>
+        </form>
+    </div>
+    <p class="filter-note">Filters narrow the existing report results; totals and percentages are not recalculated.</p>
+</section>
+<section class="card results">
+    <div class="panel-heading"><h2>{{ title }}</h2><span class="scope">{{ results|length }} of {{ total_rows }} records</span></div>
+    <div class="table-wrap"><table>
+        <thead><tr>{% for name in columns %}<th>{{ column_labels.get(name, name) }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for row in results %}<tr>{% for name in columns %}<td>
+            {% if name == 'totalRevenue' %}${{ '{:,.2f}'.format(row[name] or 0) }}
+            {% elif name == 'percentOfRevenue' %}{{ row[name] }}%
+            {% elif name == 'totalActualUsage' %}{{ '{:,.2f}'.format(row[name]) }}
+            {% else %}{{ row[name] if row[name] is not none else '—' }}{% endif %}
+        </td>{% endfor %}</tr>
+        {% else %}<tr><td colspan="{{ columns|length }}">No matching records. Try resetting the filter.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endblock %}

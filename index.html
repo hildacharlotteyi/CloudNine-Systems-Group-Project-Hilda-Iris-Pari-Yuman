@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block container %}
+<div class="page-heading">
+    <p class="eyebrow">BUSINESS OVERVIEW</p>
+    <h1>Operations dashboard</h1>
+    <p class="subtitle">Monitor infrastructure, financial activity and customer demand across CloudNine.</p>
+</div>
+<div class="cards">
+    <section class="card kpi"><h2>Total reservations</h2><strong>{{ reservations }}</strong><p>All reservation records</p></section>
+    <section class="card kpi"><h2>Resource inventory</h2><strong>{{ resources }}</strong><p>Total infrastructure resources</p></section>
+    <section class="card kpi"><h2>Recorded charges</h2><strong>${{ '{:,.2f}'.format(charges or 0) }}</strong><p>All recorded charges</p></section>
+    <section class="card kpi"><h2>Clients</h2><strong>{{ clients }}</strong><p>Registered client accounts</p></section>
+</div>
+<div class="panels">
+    <section class="card">
+        <div class="panel-heading"><h2>Revenue breakdown</h2><a href="{{ url_for('report', report_id=6) }}">View details →</a></div>
+        <p class="subtitle">Top five resource types by recorded charges</p>
+        {% for row in revenue %}
+        <div class="bar-item"><div class="bar-label"><span>{{ row['typeName'] }}</span><strong>${{ '{:,.2f}'.format(row['totalRevenue']) }}</strong></div>
+            <div class="track"><div class="bar" style="width: {{ row['percentOfRevenue'] or 0 }}%"></div></div>
+            <small>{{ row['percentOfRevenue'] or 0 }}% of all charges</small></div>
+        {% else %}<p>No charge records.</p>{% endfor %}
+    </section>
+    <section class="card">
+        <div class="panel-heading"><h2>Service demand</h2><a href="{{ url_for('report', report_id=7) }}">View details →</a></div>
+        <p class="subtitle">Five most requested services</p>
+        {% for row in services %}
+        <div class="bar-item"><div class="bar-label"><span>{{ row['serviceName'] }}</span><strong>{{ row['numberOfRequests'] }}</strong></div>
+            <div class="track"><div class="bar service" style="width: {{ 100 * row['numberOfRequests'] / services[0]['numberOfRequests'] if services[0]['numberOfRequests'] else 0 }}%"></div></div>
+            <small>Reservation requirements</small></div>
+        {% else %}<p>No services found.</p>{% endfor %}
+    </section>
+</div>
+<section class="card">
+    <div class="panel-heading"><h2>Recent deployment incidents</h2><a href="{{ url_for('report', report_id=5) }}">View activity →</a></div>
+    <p class="subtitle">Latest failures and repairs recorded during deployments</p>
+    <div class="table-wrap"><table><thead><tr><th>Deployment</th><th>Resource</th><th>Action</th><th>Event time</th></tr></thead><tbody>
+    {% for row in incidents %}<tr><td>{{ row['deploymentName'] }}</td><td>{{ row['resourceCode'] }}</td><td><span class="event {% if row['actionType'] == 'Failure Report' %}failure{% endif %}">{{ row['actionType'] }}</span></td><td>{{ row['timestamp'] }}</td></tr>
+    {% else %}<tr><td colspan="4">No incidents found.</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+<h2 class="section-title">Business areas</h2>
+<div class="areas">
+    {% for section, ids in sections %}
+    <section class="card area"><h3>{{ section }}</h3>
+        {% for id in ids %}<a href="{{ url_for('report', report_id=id) }}">{{ report_names[id - 1] }} <span>→</span></a>{% endfor %}
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}
